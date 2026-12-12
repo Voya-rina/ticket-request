@@ -348,6 +348,9 @@
   <!-- 竖分割线：左边是「查询条件」，右边是「刷新动作」 -->
   <span class="dsep"></span>
   <span class="rfbar">
+    <input id="viaInput" class="st via" list="stlist" autocomplete="off"
+           placeholder="中转站（可选）"
+           title="填车站名后点「刷新数据」＝ 查经该站中转；清空＝ 回到直达">
     <button class="rf" id="btnRefresh"><span class="spin"></span>刷新数据</button>
     <span class="snap" id="snap"></span>
     <span class="rfmsg" id="rfmsg"></span>
@@ -368,13 +371,6 @@
     <button class="f" data-d="all" title="该通道全部真实停靠站">全部站</button>
     <button class="f on" data-d="main" title="停靠车次 > 本通道车次的 30%（首末站始终保留）">主要站</button>
     <button class="f" data-d="hub" title="停靠车次 > 本通道车次的 70%（首末站始终保留）">枢纽站</button>
-  </span>
-  <!-- 自定义中转：输入任意车站（不必是本通道经停站）作为中转点。
-       轴外车站会把图轴临时换成「起 → 中转 → 终」三行合成轴。 -->
-  <span class="grp" id="rtVia" title="输入任意车站作为中转点，不必是本通道经停站">
-    <span class="lbl">自定义中转</span>
-    <input class="st via" id="viaInput" placeholder="任意车站，如 南京" autocomplete="off">
-    <button class="f" id="viaGo" title="查询经该站中转的两段车次（等同点「刷新数据」）">查中转</button>
   </span>
   <!-- 右端：中转 / 选中站的状态文字 + 数据时间 + 退出中转 / 取消选中。
        刷新按钮与数据快照在顶部 datebar 右端，不在这里。 -->
@@ -496,7 +492,7 @@
 <div id="tip"></div>
 
 <script>
-const DATA = {"meta":{"travel_date":"2026-11-13","price_captured":"2026-11-01 17:43","live_captured":"2026-11-01 17:43:34","route":"金华 → 郑州","from_name":"金华","to_name":"郑州","from_code":"JBH","to_code":"ZZF"},"desc":{"合肥通道":"经 杭州 · 合肥 · 芜湖 · 阜阳"},"axes":{"合肥通道":["金华","诸暨","杭州","安吉","德清","宣城","长兴","芜湖","巢湖","合肥","淮南","寿县","开封","凤台南","阜阳","亳州","周口","商丘","兰考","郑州"]},"freq":{"合肥通道":{"金华":4,"诸暨":1,"杭州":4,"安吉":2,"宣城":2,"芜湖":3,"合肥":4,"淮南":2,"凤台南":1,"阜阳":3,"亳州":1,"商丘":2,"兰考":1,"郑州":4,"德清":1,"长兴":1,"巢湖":2,"开封":1,"寿县":1,"周口":1}},"rowst":{"合肥通道":{"金华":["金华南","义乌"],"诸暨":["诸暨"],"杭州":["杭州东","杭州"],"安吉":["安吉"],"宣城":["宣城"],"芜湖":["芜湖","芜湖南"],"合肥":["合肥南","合肥"],"淮南":["淮南南","淮南"],"凤台南":["凤台南"],"阜阳":["阜阳西","阜阳"],"亳州":["亳州南"],"商丘":["商丘"],"兰考":["兰考南"],"郑州":["郑州东","郑州"],"德清":["德清西"],"长兴":["长兴南"],"巢湖":["巢湖","巢湖东"],"开封":["开封"],"寿县":["寿县"],"周口":["周口东"]}},"trains":[{"code":"G1882","type":"G","route":"合肥通道","dep":"06:46","arr":"13:32","dur":"06:46","from":"金华南","to":"郑州东","fs":["金华南"],"ts":["郑州东"],"seats":{"swz":{"n":"商务座","p":1796.5,"a":"无","r":9},"zy":{"n":"一等座","p":906.5,"a":"无","r":7},"ze":{"n":"二等座","p":564.0,"a":"无","r":6},"wz":{"n":"无座","p":564.0,"a":"无","r":0}},"stops":[["金华南","金华","06:46"],["诸暨","诸暨","07:16"],["杭州东","杭州","07:42"],["安吉","安吉","08:27"],["宣城","宣城","08:52"],["芜湖南","芜湖","09:13"],["芜湖","芜湖","09:25"],["合肥南","合肥","10:06"],["淮南南","淮南","10:50"],["凤台南","凤台南","11:05"],["阜阳西","阜阳","11:32"],["亳州南","亳州","12:02"],["商丘","商丘","12:28"],["兰考南","兰考","12:57"],["郑州东","郑州","13:32"]]},{"code":"K2906","type":"K","route":"合肥通道","dep":"10:41","arr":"02:22","dur":"15:41","from":"金华南","to":"郑州","fs":["金华南"],"ts":["郑州"],"seats":{"rw":{"n":"软卧","p":409.5,"a":"无","r":4},"yw":{"n":"硬卧","p":261.5,"a":"2","r":3},"yz":{"n":"硬座","p":152.5,"a":"有","r":1},"wz":{"n":"无座","p":152.5,"a":"无","r":0}},"stops":[["金华南","金华","10:41"],["义乌","金华","11:14"],["杭州","杭州","13:11"],["德清西","德清","14:12"],["长兴南","长兴","14:57"],["芜湖","芜湖","17:00"],["巢湖","巢湖","17:55"],["合肥","合肥","18:51"],["淮南","淮南","20:12"],["阜阳","阜阳","21:35"],["商丘","商丘","23:50"],["郑州","郑州","02:22"]]},{"code":"T38","type":"T","route":"合肥通道","dep":"16:19","arr":"06:05","dur":"13:46","from":"金华南","to":"郑州","fs":["金华南"],"ts":["郑州"],"seats":{"rw":{"n":"软卧","p":409.5,"a":"无","r":4},"yw":{"n":"硬卧","p":261.5,"a":"有","r":3},"yz":{"n":"硬座","p":152.5,"a":"有","r":1},"wz":{"n":"无座","p":152.5,"a":"无","r":0}},"stops":[["金华南","金华","16:19"],["杭州","杭州","18:08"],["合肥","合肥","23:06"],["开封","开封","05:20"],["郑州","郑州","06:05"]]},{"code":"G1966","type":"G","route":"合肥通道","dep":"17:00","arr":"22:55","dur":"05:55","from":"金华南","to":"郑州东","fs":["金华南"],"ts":["郑州东"],"seats":{"swz":{"n":"商务座","p":1626.5,"a":"4","r":9},"zy":{"n":"一等座","p":859.5,"a":"4","r":7},"ze":{"n":"二等座","p":535.0,"a":"有","r":6},"wz":{"n":"无座","p":535.0,"a":"6","r":0}},"stops":[["金华南","金华","17:00"],["杭州东","杭州","17:50"],["安吉","安吉","18:28"],["宣城","宣城","18:53"],["芜湖","芜湖","19:21"],["巢湖东","巢湖","19:45"],["合肥南","合肥","20:09"],["寿县","寿县","20:54"],["阜阳西","阜阳","21:26"],["周口东","周口","22:04"],["郑州东","郑州","22:55"]]}]}
+const DATA = {"meta":{},"desc":{},"axes":{},"freq":{},"rowst":{},"trains":[]}
 
 const SEAT = {
   swz:{n:"商务座",c:"#854F0B",r:9}, tz:{n:"特等座",c:"#993C1D",r:8},
@@ -1066,6 +1062,7 @@ function updateTCount(){
 }
 function exitTransfer(){
   VIA=null;
+  setViaInput("");
   if(TRANSFER){ TRANSFER=null; selected.clear(); leaveOnlyTick(); computeAxis(); }
   ZVIEW=null;
   renderRouteLine(); drawChart();
@@ -1074,6 +1071,7 @@ function onAxisClick(city){
   /* 再点同一站名 = 取消选中（若已查过则一并退出中转） */
   if(VIA===city){ exitTransfer(); return; }
   VIA=city;
+  setViaInput(city);
   /* 选中的只是「准备查询哪个站」；旧结果立即作废，图先回到主数据集 */
   if(TRANSFER){ TRANSFER=null; selected.clear(); leaveOnlyTick(); computeAxis(); }
   renderRouteLine(); drawChart();
@@ -1097,7 +1095,7 @@ async function loadTransfer(via,custom){
   selected.clear();
   ZVIEW=null;                      // 换了一整套数据，时间窗按新数据自适应
   renderRouteLine(); drawChart();
-  const date=(DATA.meta||{}).travel_date||"";
+  const date=effectiveDate();
   try{
     /* force=1：刷新按钮的语义就是「要最新的」，所以绕过服务端缓存重新抓取 */
     const r=await fetch("/api/transfer?via="+encodeURIComponent(via)+
@@ -1126,21 +1124,25 @@ async function loadTransfer(via,custom){
   enrichLegStops();              // 自动补全「当前可见」车次的经停站
 }
 
-/* ---------- 自定义中转站：任意车站（不必在轴上） ----------
-   输入框回车或点「查中转」触发；效果等同点选轴上站名后刷新，
-   区别只是图轴临时换成「起 → 中转 → 终」三行合成轴。 */
-function startCustomTransfer(){
-  const inp=document.getElementById("viaInput");
-  const v=(inp.value||"").trim();
-  if(!v){ inp.focus(); return; }
-  /* 换中转点：旧结果立即作废（与 onAxisClick 同一套清理） */
+/* ---------- 自定义中转站（顶部「中转站」输入框） ----------
+   与点轴上站名共用同一套状态（VIA）：填了站名 + 点「刷新数据」＝查中转
+   （回车等同点刷新）；清空或点「退出中转」＝回到直达。 */
+function setViaInput(v){
+  const i=document.getElementById("viaInput");
+  if(i&&i.value!==v) i.value=v;
+}
+document.getElementById("viaInput").addEventListener("change",()=>{
+  const v=(document.getElementById("viaInput").value||"").trim();
+  if(!v){ if(VIA||TRANSFER) exitTransfer(); return; }
+  if(VIA===v) return;
   if(TRANSFER){ TRANSFER=null; selected.clear(); leaveOnlyTick(); }
   VIA=v;
-  loadTransfer(v,true);
-}
-document.getElementById("viaGo").addEventListener("click",startCustomTransfer);
+  renderRouteLine(); drawChart();
+});
 document.getElementById("viaInput").addEventListener("keydown",e=>{
-  if(e.key==="Enter"){ e.preventDefault(); startCustomTransfer(); }
+  if(e.key!=="Enter") return;
+  e.preventDefault();
+  if((document.getElementById("viaInput").value||"").trim()) startRefresh();
 });
 
 /* ---------- 中转经停补全 ----------
@@ -1172,7 +1174,7 @@ async function enrichLegStops(){
   setMsg(`正在补全 ${batch.length} 趟车的经停站…（可见车次中还有 ${list.length} 趟待补）`);
   const t0=Date.now();
   try{
-    const date=(DATA.meta||{}).travel_date||"";
+    const date=effectiveDate();
     const j=await (await fetch("/api/legstops",{
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({date:date, conc:CONC, items:batch.map(t=>({
@@ -1859,7 +1861,6 @@ function drawChart(){
 
 const tip=document.getElementById("tip");
 function showTip(e,tr){
-  const tp=tinfo(tr);
   const set=seatsOf(tr);
   const rows=Object.keys(tr.seats)
     .sort((a,b)=>((set.has(b)?1:0)-(set.has(a)?1:0))||
@@ -1875,7 +1876,7 @@ function showTip(e,tr){
     return `<div style="opacity:${set.has(k)?1:.42}">`+
       `<span class="tt" style="background:${m.c}"></span>${m.n} ${a}${p}</div>`;
   }).join("");
-  tip.innerHTML=`<div class="h">${tr.code} · ${tp.n}`+
+  tip.innerHTML=`<div class="h">${tr.code}`+
     (tr.leg?`　第 ${tr.leg} 程`:"")+`</div>
     <div class="r">${tr.dep} → ${tr.arr} | 历时 ${tr.dur}</div>
     <div class="r">${tr.from} → ${tr.to}${tr.route?" · "+tr.route:""}</div>`+
@@ -2157,7 +2158,7 @@ function routeLineBody(){
     desc.innerHTML=`已选中 <b>${VIA}</b>　点「<b>刷新数据</b>」查询中转车次`;
     right.innerHTML=`<button id="tClear">取消选中</button>`;
     document.getElementById("tClear").addEventListener("click",()=>{
-      VIA=null; renderRouteLine(); drawChart();
+      VIA=null; setViaInput(""); renderRouteLine(); drawChart();
     });
     return;
   }
@@ -2472,11 +2473,22 @@ function refreshHint(){
   if(txt) datehint.innerHTML=`<span style="color:#BA7517">${txt}</span>`;
   else dateHintOffline();
 }
+/* 本地今天（YYYY-MM-DD），日期串可直接字符串比较 */
+function todayStr(){
+  const n=new Date(), p=v=>String(v).padStart(2,"0");
+  return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;
+}
+/* 刷新 / 中转查询实际要用的乘车日期：过期一律归位今天。
+   12306 没有历史数据，过期日期只会得到「票价接口返回空」这种难懂的错误。 */
+function effectiveDate(){
+  const d=datebox.value||(DATA.meta&&DATA.meta.travel_date)||"";
+  const td=todayStr();
+  return (d&&d<td)?td:d;
+}
 function syncDate(){
   const d=(DATA.meta||{}).travel_date||"";
-  if(d) datebox.value=d;
-  const n=new Date(), p=v=>String(v).padStart(2,"0");
-  datebox.min=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;
+  datebox.value=(d&&d<todayStr())?todayStr():d;    // 过期日期归位今天
+  datebox.min=todayStr();
   datePending="";                // 新数据已在这个日期上落地
   refreshHint();
 }
@@ -2492,6 +2504,11 @@ function dateHintOffline(){
 datebox.addEventListener("change",()=>{
   const v=datebox.value;
   if(!v) return;
+  if(v<todayStr()){              // 手输过期日期：直接归位今天，不挂待办
+    datebox.value=todayStr();
+    setMsg("12306 查不到过去的日期，已改回今天","warn");
+    return;
+  }
   if(!CAN_API){
     setMsg("改乘车日期需通过本地服务打开：请先双击 启动.bat","warn");
     syncDate();
@@ -2584,7 +2601,12 @@ btnRf.addEventListener("click",async ()=>{
    —— 以前「换线路」是第二个按钮，两个入口各守一半状态，容易漏；现在合成一个。 */
 
 async function startRefresh(dt,opt){
-  const date=dt||datebox.value||(DATA.meta&&DATA.meta.travel_date)||"";
+  const td=todayStr();
+  let date=dt||datebox.value||(DATA.meta&&DATA.meta.travel_date)||"";
+  if(date&&date<td){             // 过期日期自动归位今天（12306 无历史数据）
+    date=td; datebox.value=td; datePending="";
+    setMsg(`乘车日期 ${date} 已过期，已改按今天刷新`,"warn");
+  }
 
   /* 选中了中转站 → 刷新按钮改为「查该站中转」，取数统一由这里触发 */
   if(VIA){
