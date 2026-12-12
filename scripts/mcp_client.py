@@ -33,11 +33,27 @@ import sys
 import threading
 import time
 
-DEFAULT_CMD = ["uvx", "mcp-server-12306"]
-# 想避开 uvx 每次冷启动（要联网解析包，实测 10 秒起步、网络差时更久）时，
-# 可以自己 `uv tool install mcp-server-12306` 后用环境变量指过去，例如：
-#     set TRAIN_MCP_CMD=mcp-server-12306
-DEFAULT_CMD = (os.environ.get("TRAIN_MCP_CMD") or " ".join(DEFAULT_CMD)).split()
+def _default_cmd():
+    """选启动命令：环境变量 > uv tool 安装的本地可执行文件 > uvx 兜底。
+
+    uvx 每次冷启动都要联网解析包（慢网下几十秒起步），是「initialize
+    等待响应超时」的元凶；`uv tool install mcp-server-12306` 之后本地
+    常驻一份，毫秒级拉起。uv 工具目录默认不在 PATH 上，所以要直接探测。
+    """
+    env = os.environ.get("TRAIN_MCP_CMD")
+    if env:
+        return env.split()
+    exe = os.path.join(os.path.expanduser("~"), ".local", "bin",
+                       "mcp-server-12306.exe")
+    if os.path.exists(exe):
+        return [exe]
+    which = shutil.which("mcp-server-12306")
+    if which:
+        return [which]
+    return ["uvx", "mcp-server-12306"]
+
+
+DEFAULT_CMD = _default_cmd()
 # 服务端会做协议协商，按新→旧依次尝试
 PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"]
 # 协议协商的重试超时：第一次给足（要等 uvx 冷启动/下载），之后只等很短 ——
@@ -65,18 +81,23 @@ class MCPClient:
     # ---------- 生命周期 ----------
 
     def _resolve(self):
-        exe = shutil.which(self.cmd[0])
-        if not exe:
-            raise MCPError(f"PATH 中找不到「{self.cmd[0]}」。"
-                           f"请先安装 uv（uvx 随 uv 一起提供）。")
-        return [exe] + self.cmd[1:]
+        exe = self.cmd[0]
+        if os.path.isfile(exe):                 # 完整路径直接用（uv tool 安装目录）
+            return [os.path.abspath(exe)] + self.cmd[1:]
+        found = shutil.which(exe)
+        if not found:
+            raise MCPError(f"找不到「{exe}」。请先执行 `uv tool install "
+                           f"mcp-server-12306`（推荐），或安装 uv 走 uvx 兜底。")
+        return [found] + self.cmd[1:]
 
     def start(self):
         argv = self._resolve()
         env = dict(os.environ)
         env["PYTHONUTF8"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
-        self.log("启动 MCP 服务：" + " ".join(argv) + "（首次运行需联网，请稍候）")
+        cold = os.path.basename(argv[0]).lower().startswith("uvx")
+        self.log("启动 MCP 服务：" + " ".join(argv)
+                 + ("（uvx 冷启动要联网解析，请稍候）" if cold else ""))
         kw = {}
         if hasattr(subprocess, "CREATE_NO_WINDOW"):
             kw["creationflags"] = subprocess.CREATE_NO_WINDOW
